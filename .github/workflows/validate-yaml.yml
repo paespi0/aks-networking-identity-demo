@@ -1,0 +1,44 @@
+name: Validate YAML Files
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'k8s/**/*.yaml'
+      - 'k8s/**/*.yml'
+
+jobs:
+  validate-yaml:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup kubectl
+      run: |
+        curl -LO "https://dl.k8s.io/release/v1.27.3/bin/linux/amd64/kubectl"
+        chmod +x kubectl
+        sudo mv kubectl /usr/local/bin/
+    
+    - name: Validate Kubernetes YAML files
+      run: |
+        echo "Validating Kubernetes manifests..."
+        for file in k8s/*.yaml k8s/*.yml; do
+          if [[ -f "$file" ]]; then
+            echo "Validating $file"
+            kubectl apply --dry-run=client -f "$file"
+          fi
+        done
+        echo "All YAML files are valid!"
+        
+    - name: Check for TODO items
+      run: |
+        echo "Checking for TODO items..."
+        if grep -r "TODO\|FIXME\|PLACEHOLDER" k8s/; then
+          echo "⚠️  Found TODO items - please review"
+        else
+          echo "✅ No TODO items found"
+        fi

@@ -1,0 +1,15 @@
+# Service Account configured for Azure Workload Identity
+# This enables pods using this SA to authenticate to Azure using federated credentials
+# Reference: https://learn.microsoft.com/en-us/azure/aks/workload-identity-deploy-cluster
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: wi-sa
+  namespace: demo
+  labels:
+    app: workload-identity-demo
+    azure.workload.identity/use: "true"
+  annotations:
+    # These values will be replaced by the setup script with actual IDs
+    azure.workload.identity/client-id: "PLACEHOLDER_CLIENT_ID"
+    azure.workload.identity/tenant-id: "PLACEHOLDER_TENANT_ID"

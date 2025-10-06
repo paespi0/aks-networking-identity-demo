@@ -1,0 +1,19 @@
+# Environment files with sensitive data
+env/.env
+
+# Azure CLI cache
+.azure/
+
+# VS Code settings (optional)
+.vscode/settings.json
+
+# Temporary files
+*.tmp
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Screenshot files (add these manually after taking them)
+# docs/img/*.png

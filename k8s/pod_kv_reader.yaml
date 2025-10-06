@@ -1,0 +1,95 @@
+# Pod that demonstrates Azure Workload Identity with Key Vault access
+# Uses federated token authentication without storing any credentials
+# Reference: https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kv-reader-pod
+  namespace: demo
+  labels:
+    app: kv-reader
+    azure.workload.identity/use: "true"
+spec:
+  serviceAccountName: wi-sa
+  containers:
+  - name: kv-reader
+    image: mcr.microsoft.com/azure-cli:2.63.0
+    command: 
+    - /bin/bash
+    - -c
+    - |
+      echo "=== Azure Workload Identity Demo ==="
+      echo "Pod: kv-reader-pod"
+      echo "Namespace: demo"
+      echo "Service Account: wi-sa"
+      echo ""
+      
+      echo "=== Workload Identity Environment ==="
+      echo "AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-not-set}"
+      echo "AZURE_TENANT_ID: ${AZURE_TENANT_ID:-not-set}"
+      echo "AZURE_FEDERATED_TOKEN_FILE: ${AZURE_FEDERATED_TOKEN_FILE:-not-set}"
+      echo "KEY_VAULT_NAME: ${KEY_VAULT_NAME}"
+      echo ""
+      
+      # Login using workload identity federated token
+      # Reference: https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview#how-it-works
+      echo "=== Authenticating with Azure using Workload Identity ==="
+      if [[ -f "${AZURE_FEDERATED_TOKEN_FILE}" ]]; then
+        echo "✅ Federated token file found"
+        az login --service-principal \
+          --username "${AZURE_CLIENT_ID}" \
+          --tenant "${AZURE_TENANT_ID}" \
+          --federated-token "$(cat ${AZURE_FEDERATED_TOKEN_FILE})" \
+          --allow-no-subscriptions
+        echo "✅ Successfully authenticated using Workload Identity"
+      else
+        echo "❌ Federated token file not found"
+        exit 1
+      fi
+      echo ""
+      
+      # Read secret from Key Vault
+      echo "=== Reading Secret from Azure Key Vault ==="
+      echo "Attempting to read 'demo-secret' from Key Vault: ${KEY_VAULT_NAME}"
+      
+      SECRET_VALUE=$(az keyvault secret show \
+        --vault-name "${KEY_VAULT_NAME}" \
+        --name "demo-secret" \
+        --query "value" \
+        --output tsv)
+      
+      if [[ -n "$SECRET_VALUE" ]]; then
+        echo "✅ Successfully retrieved secret from Key Vault!"
+        echo "🔐 SECRET VALUE: $SECRET_VALUE"
+      else
+        echo "❌ Failed to retrieve secret from Key Vault"
+        exit 1
+      fi
+      echo ""
+      
+      echo "=== Demo Complete ==="
+      echo "✅ Workload Identity authentication successful"
+      echo "✅ Key Vault access successful"
+      echo "✅ Secret retrieval successful"
+      echo ""
+      
+      # Keep pod running for inspection
+      echo "Pod will continue running for demo purposes..."
+      sleep 3600
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "100m"
+      limits:
+        memory: "256Mi"
+        cpu: "200m"
+    env:
+    - name: KEY_VAULT_NAME
+      value: "PLACEHOLDER_KEY_VAULT_NAME"
+    - name: AZURE_CLIENT_ID
+      value: "PLACEHOLDER_CLIENT_ID"
+    - name: AZURE_TENANT_ID
+      value: "PLACEHOLDER_TENANT_ID"
+    - name: AZURE_SUBSCRIPTION_ID
+      value: "PLACEHOLDER_SUBSCRIPTION_ID"
+  restartPolicy: Never

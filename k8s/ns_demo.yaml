@@ -1,0 +1,13 @@
+# Demo namespace for AKS Workload Identity demonstration
+# Reference: https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+  labels:
+    name: demo
+    purpose: aks-workload-identity-demo
+    azure.workload.identity/use: "true"
+  annotations:
+    description: "Namespace for AKS networking and identity demo"
+spec: {}
