@@ -95,9 +95,7 @@ kubectl logs pod/kv-reader-pod -n demo
 ```
 ├── README.md                          # This file
 ├── docs/                              # Documentation
-│   ├── references.md                  # Useful links and references
-│   ├── session-blueprint.md           # Demo session guide
-│   └── img/                           # Architecture diagrams
+│   └── references.md                  # Useful links and references
 ├── scripts/                           # Automation scripts
 │   ├── 01_create_overlay_cluster.sh   # AKS cluster creation
 │   ├── 02_workload_identity_setup.sh  # Workload identity setup
